@@ -154,7 +154,7 @@ final class EveryEventClassTest extends TestCase
     }
 
     /**
-     * Every class under `Events` that is a package event, by short name.
+     * Every concrete package event under `Events`, by short name.
      *
      * @return list<class-string<\SineMacula\Laravel\Sso\Contracts\SsoEvent>>
      */
@@ -166,7 +166,7 @@ final class EveryEventClassTest extends TestCase
 
             $class = 'SineMacula\Laravel\Sso\Events\\' . basename($file, '.php');
 
-            if (!class_exists($class) || !is_subclass_of($class, SsoEvent::class)) {
+            if (!class_exists($class) || !is_subclass_of($class, SsoEvent::class) || (new \ReflectionClass($class))->isAbstract()) {
                 continue;
             }
 
