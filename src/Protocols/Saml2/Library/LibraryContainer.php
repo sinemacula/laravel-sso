@@ -160,6 +160,8 @@ final class LibraryContainer extends AbstractContainer
      * @return int
      *
      * @throws \LogicException
+     *
+     * @not-deprecated
      */
     #[\Override]
     public function getInflateSizeLimit(): int
