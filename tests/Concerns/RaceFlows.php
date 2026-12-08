@@ -304,7 +304,9 @@ trait RaceFlows
     /**
      * Wait until another session waits on a lock this one holds. MySQL's holder
      * is found by transaction: when a waiter makes a prune's implicit index
-     * lock explicit, `BLOCKING_THREAD_ID` names the waiter.
+     * lock explicit, `BLOCKING_THREAD_ID` names the waiter, so the transaction
+     * is read from the session's own table locks. `innodb_trx` is a cache that
+     * is refreshed only once unread for 0.1s, which concurrent polling stops.
      *
      * @return void
      *
@@ -317,8 +319,9 @@ trait RaceFlows
         $query    = match ($database->getDriverName()) {
             'pgsql' => 'select count(*) as waiting from (select distinct pid from pg_locks where not granted) as waits where pg_backend_pid() = any(pg_blocking_pids(waits.pid))',
             'mysql' => 'select count(*) as waiting from performance_schema.data_lock_waits as waits '
-                . 'join information_schema.innodb_trx as holder on holder.trx_id = waits.BLOCKING_ENGINE_TRANSACTION_ID '
-                . 'where holder.trx_mysql_thread_id = connection_id()',
+                . 'where waits.BLOCKING_ENGINE_TRANSACTION_ID in '
+                . '(select ENGINE_TRANSACTION_ID from performance_schema.data_locks '
+                . 'where THREAD_ID = ps_current_thread_id() and LOCK_TYPE = \'TABLE\' and LOCK_STATUS = \'GRANTED\')',
             default => throw new \LogicException(sprintf('No query finds the sessions waiting on a lock on [%s].', $database->getDriverName())),
         };
         $deadline = microtime(true) + self::RACE_DEADLINE_SECONDS;
