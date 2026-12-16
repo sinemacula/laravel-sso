@@ -6,7 +6,7 @@ This note records the comparison behind the choice of SAML library: which mainta
 verifies their signatures. Three candidates went through the same adversarial fixture set, and then through the
 remaining criteria: schema validation, whether the verified element can be reached for the package's absolute-path check
 of signed elements, per-connection algorithm control, PHP 8.3 to 8.5, dependency fit with Laravel 12 and 13 (Symfony 7.4
-and 8), release cadence and maintenance. The package uses `simplesamlphp/saml2` `~6.2.5` with
+and 8), release cadence and maintenance. The package uses `simplesamlphp/saml2` `~6.2.10` with
 `simplesamlphp/xml-security` `~2.3.2`, under the conditions in the decision below. The fixtures go on to seed the
 package's fake SAML identity provider.
 
@@ -177,10 +177,13 @@ one assertion, schema).
     `AbstractContainer`, the package's included, in a patch release. The package reads only posted responses, so the
     advisory never reached it; its container refuses the new method as it refuses every service it never uses, and the
     constraint's floor is 6.2.5, since the method cannot be overridden on 6.2.4.
+  - 6.2.10 (2026-12-14) fixed five advisories, among them GHSA-6537-3vvw-5vh8, and removed the container's abstract
+    `setBlacklistedAlgorithms()`, again in a patch release, so a container overriding it no longer loads. The floor is
+    6.2.10 for the advisories, and the package's container no longer declares the method.
   - Version 6.3.0 is a hazard. It was tagged on 2026-08-09 from the older `release-6.x` line (PHP `^8.2`). It requires
     `assert` `~1.9`, which pins `guzzlehttp/psr7` `~2.8.0`, and every 2.8.x has advisories. Composer's advisory blocking
     makes it uninstallable; with blocking off, `^6.2` would select it. The package must constrain to a patch line
-    (`~6.2.5`), never `^6.2`.
+    (`~6.2.10`), never `^6.2`.
   - Upstream's own README still names 4.x as the preferred version. The v5 and v6 release notes call those versions
     "in no way a replacement" and "still no full replacement" for v4.
   - SimpleSAMLphp master still processes responses with `simplesamlphp/saml2-legacy` 4.20, so the v6 response path is
@@ -247,7 +250,7 @@ one assertion, schema).
 
 ## Decision
 
-The package uses `simplesamlphp/saml2` v6, constrained to `~6.2.5`, with `simplesamlphp/xml-security` constrained to
+The package uses `simplesamlphp/saml2` v6, constrained to `~6.2.10`, with `simplesamlphp/xml-security` constrained to
 `~2.3.2`. It is the only candidate that gives the package the verified element and per-connection algorithm control
 through the library rather than around it. onelogin's handling of wrapping is sound, but it cannot control algorithms,
 it decrypts before verifying, it keeps process-wide state, and it is pinned to an xmlseclibs line with unfixed

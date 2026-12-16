@@ -58,7 +58,7 @@ response it is given (correlation, audience, times, subject, replay) is the driv
   unserialised. The adapter never logs, reports or keeps what it read; a refusal's detail is the package's own word
   for the rule (`schema`, `signature_policy`, `assertion_location`), never the message.
 - The library's container is set once per process to the package's own (`Library\LibraryContainer::ensure()`): no logger
-  output, no clock, temporary files, redirects or blacklist. Ensuring it again is a no-op while it is the package's own,
+  output, no clock, temporary files or redirects. Ensuring it again is a no-op while it is the package's own,
   so it is safe under Octane and in queue workers; a container something else set first (an application using the
   library itself) is refused with a `LogicException` naming its class, never silently inherited, since its clock,
   logger, files and blacklist would apply to every SAML message the package reads. Nothing in the namespace keeps
