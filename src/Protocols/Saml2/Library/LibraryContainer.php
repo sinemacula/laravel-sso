@@ -52,22 +52,6 @@ final class LibraryContainer extends AbstractContainer
     }
 
     /**
-     * Refuse: the adapter enforces each connection's algorithm allow-list.
-     *
-     * @param  ?array<mixed>  $algos
-     * @return void
-     *
-     * @throws \LogicException
-     *
-     * @SuppressWarnings("php:S1172")
-     */
-    #[\Override]
-    public function setBlacklistedAlgorithms(?array $algos): void
-    {
-        throw new \LogicException(sprintf(self::UNUSED, 'blacklist'));
-    }
-
-    /**
      * A logger that discards everything.
      *
      * @return \Psr\Log\LoggerInterface

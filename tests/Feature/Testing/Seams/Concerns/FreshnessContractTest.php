@@ -205,7 +205,7 @@ final class FreshnessContractTest extends TestCase
 
                 $owned = $identity !== null && ($this->flaw === 'identity' || $caller?->identity->is($identity) === true);
 
-                return $owned && $at !== null && $at->diffInSeconds(CarbonImmutable::now()) <= $maxAge ? FreshnessOutcome::FRESH : FreshnessOutcome::STALE;
+                return $owned && $at->diffInSeconds(CarbonImmutable::now()) <= $maxAge ? FreshnessOutcome::FRESH : FreshnessOutcome::STALE;
             }
         };
     }

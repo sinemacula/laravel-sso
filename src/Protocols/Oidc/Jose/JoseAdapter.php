@@ -145,7 +145,6 @@ final readonly class JoseAdapter
     private static function built(ClientKey $key, string $payload): string // @phpstan-ignore throws.unusedType
     {
         $jws = (new JWSBuilder(self::manager([$key->algorithm])))
-            ->create()
             ->withPayload($payload)
             ->addSignature(new JWK($key->privateJwk()), ['alg' => $key->algorithm, 'kid' => $key->keyId(), 'typ' => 'JWT'])
             ->build();
