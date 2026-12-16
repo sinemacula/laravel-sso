@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/sinemacula/laravel-sso/compare/v0.2.0...v0.2.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* require simplesamlphp/saml2 6.2.10 ([#139](https://github.com/sinemacula/laravel-sso/issues/139)) ([98081c1](https://github.com/sinemacula/laravel-sso/commit/98081c11699e29bd1084fa638e92d9195f7920de))
+
 ## [0.2.0](https://github.com/sinemacula/laravel-sso/compare/v0.1.0...v0.2.0) (2026-11-22)
 
 
