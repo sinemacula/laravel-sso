@@ -113,7 +113,7 @@ final readonly class OwnHandoffRedemption
             if ($admission === null || !$admission->isPassed()) {
                 $recheck->discardReservation($binding, $result->connectionId);
 
-                return $refusal ?? $admission?->outcome->reason(); // refuse; your code stays consumed
+                return $refusal ?? $admission->outcome->reason(); // refuse; your code stays consumed
             }
 
             if ($result->purpose === Purpose::SIGN_IN && $admission->identity !== null) {

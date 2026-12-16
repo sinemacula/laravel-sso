@@ -510,7 +510,7 @@ final class LinkConfirmationTest extends LinkingTestCase
 
         self::assertSame(FailureReason::INDEPENDENT_AUTHENTICATION_REQUIRED, $answer->reason);
         self::assertSame([[$this->person->id, $this->connection->id, []]], $this->confirmation->asked);
-        self::assertSame($provisioned ? [$kept?->id] : [], Link::query()->pluck('id')->all());
+        self::assertSame($provisioned ? [$kept->id] : [], Link::query()->pluck('id')->all());
         self::assertSame($provisioned ? LinkOrigin::PROVISIONING : null, $kept === null ? null : Link::query()->sole()->provenance);
         self::assertSame([], array_values(array_filter($this->recordedEvents(), static fn (object $event): bool => $event instanceof LinkConfirmed)));
     }

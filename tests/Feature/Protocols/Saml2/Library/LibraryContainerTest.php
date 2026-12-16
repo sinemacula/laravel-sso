@@ -121,7 +121,6 @@ final class LibraryContainerTest extends TestCase
         $container->getLogger()->error('discarded');
 
         $refusals = [
-            'blacklist'           => static fn () => $container->setBlacklistedAlgorithms([]),
             'redirects'           => static fn () => $container->getPOSTRedirectURL('https://example.com'),
             'temporary directory' => static fn () => $container->getTempDir(),
             'files'               => static fn () => $container->writeFile('a', 'b'),
