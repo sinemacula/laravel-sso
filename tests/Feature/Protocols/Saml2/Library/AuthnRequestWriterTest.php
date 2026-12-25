@@ -87,6 +87,10 @@ final class AuthnRequestWriterTest extends TestCase
         self::assertSame(['AuthnRequest', 'urn:oasis:names:tc:SAML:2.0:protocol', 'samlp'], [$root->localName, $root->namespaceURI, $root->prefix]);
         self::assertSame($signed && $binding === 'http_post' ? 1 : 0, $document->getElementsByTagNameNS(self::NS_DS, 'Signature')->length);
         self::assertSame([self::ID, self::ID, 'true'], [$outgoing->id, $root->getAttribute('ID'), $root->getAttribute('ForceAuthn')]);
+
+        $policy = $document->getElementsByTagNameNS('urn:oasis:names:tc:SAML:2.0:protocol', 'NameIDPolicy')->item(0);
+
+        self::assertSame('true', $policy?->getAttribute('AllowCreate'));
     }
 
     /**

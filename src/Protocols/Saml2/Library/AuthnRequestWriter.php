@@ -86,8 +86,7 @@ final readonly class AuthnRequestWriter
     }
 
     /**
-     * The request, through a subclass that writes `ForceAuthn`, which saml2 v6
-     * omits.
+     * The unsigned request, for the connection's settings.
      *
      * @param  string  $id
      * @param  \Carbon\CarbonImmutable  $issuedAt
@@ -107,64 +106,17 @@ final readonly class AuthnRequestWriter
         Saml2Options $options,
         bool $forceAuthn,
     ): AuthnRequest {
-        $arguments = [
-            'id'                          => IDValue::fromString($id),
-            'issueInstant'                => SAMLDateTimeValue::fromDateTime($issuedAt),
-            'requestedAuthnContext'       => self::requestedAuthnContext($options->listOf(Saml2Setting::REQUESTED_AUTHN_CONTEXT)),
-            'nameIdPolicy'                => new NameIDPolicy(SAMLAnyURIValue::fromString($options->nameIdFormatUri()), null, BooleanValue::fromBoolean(true)),
-            'forceAuthn'                  => $forceAuthn ? BooleanValue::fromBoolean(true) : null,
-            'assertionConsumerServiceURL' => SAMLAnyURIValue::fromString($endpoints->assertionConsumerService),
-            'protocolBinding'             => SAMLAnyURIValue::fromString(C::BINDING_HTTP_POST),
-            'issuer'                      => new Issuer(SAMLStringValue::fromString($endpoints->entityId)),
-            'destination'                 => SAMLAnyURIValue::fromString($destination),
-        ];
-
-        return new class (...$arguments) extends AuthnRequest {
-            /** @var string The local name; an anonymous class has no usable name. */
-            public const string LOCALNAME = 'AuthnRequest';
-
-            /**
-             * The `samlp` namespace, given since the class has no usable name.
-             *
-             * @return string
-             */
-            #[\Override]
-            public static function getNamespaceURI(): string
-            {
-                return AuthnRequest::NS;
-            }
-
-            /**
-             * The `samlp` prefix, given since the class has no usable name.
-             *
-             * @return string
-             */
-            #[\Override]
-            public static function getNamespacePrefix(): string
-            {
-                return AuthnRequest::NS_PREFIX;
-            }
-
-            /**
-             * The unsigned element, with `ForceAuthn="true"` when it is on.
-             *
-             * @param  ?\DOMElement  $parent
-             * @return \DOMElement
-             *
-             * @throws \DOMException
-             */
-            #[\Override]
-            protected function toUnsignedXML(?\DOMElement $parent = null): \DOMElement
-            {
-                $element = parent::toUnsignedXML($parent);
-
-                if ($this->getForceAuthn()?->toBoolean() === true) {
-                    $element->setAttribute('ForceAuthn', 'true');
-                }
-
-                return $element;
-            }
-        };
+        return new AuthnRequest(
+            id: IDValue::fromString($id),
+            issueInstant: SAMLDateTimeValue::fromDateTime($issuedAt),
+            requestedAuthnContext: self::requestedAuthnContext($options->listOf(Saml2Setting::REQUESTED_AUTHN_CONTEXT)),
+            nameIdPolicy: new NameIDPolicy(SAMLAnyURIValue::fromString($options->nameIdFormatUri()), null, BooleanValue::fromBoolean(true)),
+            forceAuthn: $forceAuthn ? BooleanValue::fromBoolean(true) : null,
+            assertionConsumerServiceURL: SAMLAnyURIValue::fromString($endpoints->assertionConsumerService),
+            protocolBinding: SAMLAnyURIValue::fromString(C::BINDING_HTTP_POST),
+            issuer: new Issuer(SAMLStringValue::fromString($endpoints->entityId)),
+            destination: SAMLAnyURIValue::fromString($destination),
+        );
     }
 
     /**

@@ -6,14 +6,14 @@ This note records the comparison behind the choice of SAML library: which mainta
 verifies their signatures. Three candidates went through the same adversarial fixture set, and then through the
 remaining criteria: schema validation, whether the verified element can be reached for the package's absolute-path check
 of signed elements, per-connection algorithm control, PHP 8.3 to 8.5, dependency fit with Laravel 12 and 13 (Symfony 7.4
-and 8), release cadence and maintenance. The package uses `simplesamlphp/saml2` `~6.2.10` with
-`simplesamlphp/xml-security` `~2.3.2`, under the conditions in the decision below. The fixtures go on to seed the
+and 8), release cadence and maintenance. The package uses `simplesamlphp/saml2` `~6.3.7` with
+`simplesamlphp/xml-security` `~2.3.3`, under the conditions in the decision below. The fixtures go on to seed the
 package's fake SAML identity provider.
 
 Candidates:
 
-- `simplesamlphp/saml2` 6.2.4, with `xml-security` 2.3.1, `xml-common` 2.8.2 and `assert` 2.0.2. The newest 6.x tag,
-  6.3.0, cannot be installed (see the v6 findings).
+- `simplesamlphp/saml2` 6.2.4, with `xml-security` 2.3.1, `xml-common` 2.8.2 and `assert` 2.0.2. The newest 6.x tag
+  then, 6.3.0, could not be installed (see the v6 findings).
 - `simplesamlphp/saml2` 5.0.8, with `xml-security` 1.13.9 and `xml-common` 1.25.1.
 - `onelogin/php-saml` 4.3.2, with `robrichards/xmlseclibs` 3.1.5.
 
@@ -143,7 +143,8 @@ one assertion, schema).
   - `xml-common` needs the Composer plugin `simplesamlphp/composer-xmlprovider-installer`. A non-interactive install
     fails until the application allows it in `allow-plugins`.
 - **The high-level `Response\Processor` is not usable.**
-  - It builds the signature factory with an empty blacklist, so it accepts RSA-SHA1 and SHA-1 digests.
+  - In 6.2.4 it built the signature factory with an empty blacklist, so it accepted RSA-SHA1. It still accepts SHA-1
+    digests.
   - It throws a `TypeError` on every encrypted assertion: its `Decrypter` passes a key where `decrypt()` expects an
     algorithm.
   - It skips schema validation.
@@ -175,15 +176,18 @@ one assertion, schema).
   - 6.2.5 (2026-11-05) fixed GHSA-6vhm-xfmv-94pj, unbounded DEFLATE decompression in the HTTP-Redirect binding, by
     adding an abstract `getInflateSizeLimit()` to the container, which breaks every container that extends
     `AbstractContainer`, the package's included, in a patch release. The package reads only posted responses, so the
-    advisory never reached it; its container refuses the new method as it refuses every service it never uses, and the
-    constraint's floor is 6.2.5, since the method cannot be overridden on 6.2.4.
+    advisory never reached it; its container refuses the new method as it refuses every service it never uses.
   - 6.2.10 (2026-12-14) fixed five advisories, among them GHSA-6537-3vvw-5vh8, and removed the container's abstract
-    `setBlacklistedAlgorithms()`, again in a patch release, so a container overriding it no longer loads. The floor is
-    6.2.10 for the advisories, and the package's container no longer declares the method.
-  - Version 6.3.0 is a hazard. It was tagged on 2026-08-09 from the older `release-6.x` line (PHP `^8.2`). It requires
-    `assert` `~1.9`, which pins `guzzlehttp/psr7` `~2.8.0`, and every 2.8.x has advisories. Composer's advisory blocking
-    makes it uninstallable; with blocking off, `^6.2` would select it. The package must constrain to a patch line
-    (`~6.2.10`), never `^6.2`.
+    `setBlacklistedAlgorithms()`, again in a patch release, so a container overriding it does not load. The package's
+    container does not declare it.
+  - 6.2.11 and 6.3.7 (2026-12-21) fixed GHSA-598p-rg9q-gx28 and GHSA-cjw2-q8fw-cw7h, both in validators the package
+    never calls. 6.2.11 also requires `robrichards/xmlseclibs` `^3.2`, whose only release, 3.2.0, has advisories, so
+    Composer's advisory blocking makes 6.2.11 uninstallable. 6.3.7 does not require it, so the floor is 6.3.7.
+  - A minor line can change its requirements: 6.3.0 (2026-08-09) required `assert` `~1.9`, which pins
+    `guzzlehttp/psr7` `~2.8.0`, and could not be installed either. The package constrains to a patch line (`~6.3.7`),
+    never `^6.3`.
+  - `xml-security` 2.3.3 fixed GHSA-834c-vc3f-5wp4, wrong AES-CBC padding when encrypting text that is not ASCII. The
+    package only decrypts, so it was not affected; the floor is 2.3.3.
   - Upstream's own README still names 4.x as the preferred version. The v5 and v6 release notes call those versions
     "in no way a replacement" and "still no full replacement" for v4.
   - SimpleSAMLphp master still processes responses with `simplesamlphp/saml2-legacy` 4.20, so the v6 response path is
@@ -250,8 +254,8 @@ one assertion, schema).
 
 ## Decision
 
-The package uses `simplesamlphp/saml2` v6, constrained to `~6.2.10`, with `simplesamlphp/xml-security` constrained to
-`~2.3.2`. It is the only candidate that gives the package the verified element and per-connection algorithm control
+The package uses `simplesamlphp/saml2` v6, constrained to `~6.3.7`, with `simplesamlphp/xml-security` constrained to
+`~2.3.3`. It is the only candidate that gives the package the verified element and per-connection algorithm control
 through the library rather than around it. onelogin's handling of wrapping is sound, but it cannot control algorithms,
 it decrypts before verifying, it keeps process-wide state, and it is pinned to an xmlseclibs line with unfixed
 advisories, so it fails the package's algorithm policy and the suite's Octane rule. v5 cannot be installed beside
@@ -294,7 +298,7 @@ The decision holds under these conditions, and the package's SAML adapter has a 
    `signature_policy`; the package's own check stays as a defence. Build the decryptor for RSA-OAEP only, check
    `EncryptionMethod` before `decrypt()`, and verify a trusted Response signature before decrypting AES-CBC. The
    ordering must be enforceable, and v6 lets the caller control it.
-5. **AES-256-GCM from `xml-security` 2.3.2.** The package requires 2.3.2, which fixes the URI, so AES-128-GCM,
+5. **AES-256-GCM from `xml-security` 2.3.2.** 2.3.2 fixed the URI and the package requires 2.3.3, so AES-128-GCM,
    AES-192-GCM and AES-256-GCM are all allowed and advertised.
 6. **Guzzle 7 or 8.** The package requires `guzzlehttp/guzzle` `^7.15.2 || ^8.0.1`. With Guzzle 8, Composer takes
    `assert` 2.0.3 and `xml-common` 2.8.3 or later, the first to allow `guzzlehttp/psr7` 3.
@@ -327,7 +331,7 @@ the API changes to PHP's new DOM classes, so the adapter has to be rewritten, no
 
 ## Change Triggers
 
-- saml2 6.2.x backports PR #424: drop the matching condition.
+- saml2 6.3.x backports PR #424: drop the matching condition.
 - The package's PHP floor moves to 8.5 and saml2 v7 is stable: re-run this comparison against v7, plan the adapter
   rewrite, and allow ECDSA signatures (condition 8).
 - An application needs the library's container for its own use of the library: condition 9 refuses it; the two cannot
