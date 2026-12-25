@@ -74,9 +74,11 @@ Everything here judges only values the adapter read from verified elements.
   its own.
 - `assertion_expired`: a `Conditions` bound, a bearer confirmation without `NotOnOrAfter`, with `NotBefore` or past its
   `NotOnOrAfter`, an `IssueInstant` in the future or too old, or an `AuthnInstant` in the future.
-- `audience_mismatch`: any `AudienceRestriction` without the service provider's entity id, an empty one included.
-  `Conditions` may be absent. `OneTimeUse` and `ProxyRestriction` are accepted; any other condition, even one of a type
-  the schema knows, is `condition_unsupported`.
+- `audience_mismatch`: no `Conditions`, no `AudienceRestriction`, or any `AudienceRestriction` without the service
+  provider's entity id, an empty one included. SAML 2.0 Profiles section 4.1.4.2 requires a bearer assertion to carry
+  one naming the service provider.
+- `condition_unsupported`: any condition other than `AudienceRestriction`, `OneTimeUse` and `ProxyRestriction`, even one
+  of a type the schema knows.
 - `request_mismatch`: the response's or the chosen confirmation's `InResponseTo` is not the consumed request's id, or
   any bearer confirmation names another request (inside an encrypted assertion too, which the envelope cannot see). With
   no confirmation satisfying every rule, the reason is that of the rule broken by the candidate that got furthest, the

@@ -50,15 +50,23 @@ final class ConditionRulesTest extends TestCase
 
     /**
      * An assertion within its conditions, for the service provider, issued now,
-     * is accepted; so is one without conditions.
+     * is accepted.
      *
      * @return void
      */
-    public function testAcceptsAnAssertionWithinItsConditionsOrWithoutAny(): void
+    public function testAcceptsAnAssertionWithinItsConditions(): void
     {
         self::assertNull(self::refusal(new SamlConditions(self::at(-60), self::at(300), [[self::SP]], 1, 1)));
-        self::assertNull(self::refusal(null));
-        self::assertNull(self::refusal(new SamlConditions));
+    }
+
+    /**
+     * An assertion without conditions names no audience, so it is refused.
+     *
+     * @return void
+     */
+    public function testRefusesAnAssertionWithoutConditions(): void
+    {
+        self::assertSame(FailureReason::AUDIENCE_MISMATCH, self::refusal(null));
     }
 
     /**
@@ -107,7 +115,7 @@ final class ConditionRulesTest extends TestCase
     public static function provideAudiences(): iterable
     {
         yield from [
-            'none'                                => [[], null],
+            'none'                                => [[], FailureReason::AUDIENCE_MISMATCH],
             'one naming the service provider'     => [[[self::SP]], null],
             'one naming it among others'          => [[['https://other.example.test', self::SP]], null],
             'two, each naming it'                 => [[[self::SP], ['https://other.example.test', self::SP]], null],
@@ -122,7 +130,8 @@ final class ConditionRulesTest extends TestCase
     }
 
     /**
-     * Every audience restriction must name the service provider exactly.
+     * There must be an audience restriction, and every one must name the
+     * service provider exactly.
      *
      * @param  list<list<string>>  $restrictions
      * @param  ?\SineMacula\Laravel\Sso\Events\Enums\FailureReason  $reason
@@ -144,7 +153,7 @@ final class ConditionRulesTest extends TestCase
     {
         self::assertNull(self::refusal(new SamlConditions(null, null, [[self::SP]], 1, 2)));
         self::assertSame(FailureReason::CONDITION_UNSUPPORTED, self::refusal(new SamlConditions(null, null, [[self::SP]], 0, 0, [self::UNKNOWN])));
-        self::assertSame(FailureReason::CONDITION_UNSUPPORTED, self::refusal(new SamlConditions(null, null, [], 1, 1, [self::UNKNOWN, self::UNKNOWN])));
+        self::assertSame(FailureReason::CONDITION_UNSUPPORTED, self::refusal(new SamlConditions(null, null, [[self::SP]], 1, 1, [self::UNKNOWN, self::UNKNOWN])));
     }
 
     /**
@@ -181,7 +190,7 @@ final class ConditionRulesTest extends TestCase
     #[DataProvider('provideIssueInstants')]
     public function testHoldsBothIssueInstantsToTheirMaximumAge(int $response, int $assertion, ?FailureReason $reason): void
     {
-        self::assertSame($reason, self::refusal(null, $response, $assertion));
+        self::assertSame($reason, self::refusal(new SamlConditions(null, null, [[self::SP]]), $response, $assertion));
     }
 
     /**
@@ -196,7 +205,7 @@ final class ConditionRulesTest extends TestCase
 
         self::assertSame(FailureReason::ASSERTION_EXPIRED, self::refusal(new SamlConditions(null, self::at(-600), $other, 0, 0, [self::UNKNOWN])));
         self::assertSame(FailureReason::AUDIENCE_MISMATCH, self::refusal(new SamlConditions(null, null, $other, 0, 0, [self::UNKNOWN]), -3600));
-        self::assertSame(FailureReason::CONDITION_UNSUPPORTED, self::refusal(new SamlConditions(null, null, [], 0, 0, [self::UNKNOWN]), -3600));
+        self::assertSame(FailureReason::CONDITION_UNSUPPORTED, self::refusal(new SamlConditions(null, null, [[self::SP]], 0, 0, [self::UNKNOWN]), -3600));
     }
 
     /**
@@ -206,12 +215,14 @@ final class ConditionRulesTest extends TestCase
      */
     public function testReadsTheSkewAndMaximumAgeFromTheContext(): void
     {
-        $context = self::context(0, 30);
+        $context    = self::context(0, 30);
+        $conditions = new SamlConditions(null, null, [[self::SP]]);
+        $ended      = new SamlConditions(null, self::at(0), [[self::SP]]);
 
-        self::assertNull(ConditionRules::refusal(self::response(-30), self::assertion(new SamlConditions(null, self::at(1)), 0), $context));
-        self::assertSame(FailureReason::ASSERTION_EXPIRED, ConditionRules::refusal(self::response(0), self::assertion(new SamlConditions(null, self::at(0)), 0), $context));
-        self::assertSame(FailureReason::ASSERTION_EXPIRED, ConditionRules::refusal(self::response(-31), self::assertion(null, 0), $context));
-        self::assertSame(FailureReason::ASSERTION_EXPIRED, ConditionRules::refusal(self::response(1), self::assertion(null, 0), $context));
+        self::assertNull(ConditionRules::refusal(self::response(-30), self::assertion(new SamlConditions(null, self::at(1), [[self::SP]]), 0), $context));
+        self::assertSame(FailureReason::ASSERTION_EXPIRED, ConditionRules::refusal(self::response(0), self::assertion($ended, 0), $context));
+        self::assertSame(FailureReason::ASSERTION_EXPIRED, ConditionRules::refusal(self::response(-31), self::assertion($conditions, 0), $context));
+        self::assertSame(FailureReason::ASSERTION_EXPIRED, ConditionRules::refusal(self::response(1), self::assertion($conditions, 0), $context));
     }
 
     /**
