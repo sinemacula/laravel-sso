@@ -74,8 +74,6 @@ request is written through is in `saml-adapter.md`.
   `simplesamlphp/saml2` and `simplesamlphp/xml-security` through, inside the adapter's namespace and under the same
   architecture test. It builds the request from the library's `AuthnRequest`, `Issuer`, `NameIDPolicy` and
   `RequestedAuthnContext`, and signs with the library's `SignatureAlgorithmFactory` and `PrivateKey`.
-- saml2 v6 writes no `ForceAuthn` (it compares the typed value with `true`), so the request is written by a subclass
-  that adds the attribute before anything is signed, and names its element without reading its class name.
 - Nothing in the driver keeps anything between calls.
 
 ## Success Path
@@ -120,6 +118,5 @@ request is written through is in `saml-adapter.md`.
 
 ## Change Triggers
 
-- A saml2 release that writes `ForceAuthn` itself: the subclass can go.
 - The PHP floor reaches 8.5 and saml2 v7: the writer is rewritten with the adapter.
 - A new binding, a requested `IsPassive`, `Scoping` or `Subject`, or a `KeyInfo` in the signature.

@@ -30,9 +30,9 @@
         "guzzlehttp/guzzle": "^7.15.2 || ^8.0.1",
         "laravel/framework": "^12.40|^13.3",
         "psr/clock": "^1.0",
-        "simplesamlphp/saml2": "~6.2.10",
+        "simplesamlphp/saml2": "~6.3.7",
         "simplesamlphp/xml-common": "~2.8.3",
-        "simplesamlphp/xml-security": "~2.3.2",
+        "simplesamlphp/xml-security": "~2.3.3",
         "symfony/polyfill-intl-idn": "^1.31",
         "web-token/jwt-library": "^4.2.4"
     },
