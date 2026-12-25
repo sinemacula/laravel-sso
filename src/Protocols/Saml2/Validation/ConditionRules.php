@@ -32,7 +32,7 @@ final class ConditionRules
     public static function refusal(SamlResponse $response, SamlAssertion $assertion, ValidationContext $context): ?FailureReason
     {
         $conditions = $assertion->conditions();
-        $refusal    = $conditions === null ? null : self::conditionsRefusal($conditions, $context);
+        $refusal    = $conditions === null ? FailureReason::AUDIENCE_MISMATCH : self::conditionsRefusal($conditions, $context);
 
         return $refusal ?? self::issueInstantRefusal($response, $assertion, $context);
     }
@@ -75,8 +75,8 @@ final class ConditionRules
     }
 
     /**
-     * Whether every audience restriction names the service provider; an empty
-     * one names nothing.
+     * Whether there is an audience restriction and every one names the service
+     * provider (SAML 2.0 Profiles 4.1.4.2); an empty one names nothing.
      *
      * @param  \SineMacula\Laravel\Sso\Protocols\Saml2\Messages\SamlConditions  $conditions
      * @param  \SineMacula\Laravel\Sso\Protocols\Saml2\Validation\ValidationContext  $context
@@ -84,13 +84,15 @@ final class ConditionRules
      */
     private static function isForServiceProvider(SamlConditions $conditions, ValidationContext $context): bool
     {
-        foreach ($conditions->audienceRestrictions() as $audiences) {
+        $restrictions = $conditions->audienceRestrictions();
+
+        foreach ($restrictions as $audiences) {
             if (!in_array($context->serviceProviderEntityId, $audiences, true)) {
                 return false;
             }
         }
 
-        return true;
+        return $restrictions !== [];
     }
 
     /**

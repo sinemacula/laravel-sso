@@ -486,6 +486,14 @@ final class SamlAdversarialCompletionTest extends TestCase
                 static fn (self $test): CompletionRequest => $test->changed(['audiences' => [[$test->entityId()], [$other]]]),
                 FailureReason::AUDIENCE_MISMATCH,
             ],
+            'no audience restriction' => [
+                static fn (self $test): CompletionRequest => $test->changed(['audiences' => []]),
+                FailureReason::AUDIENCE_MISMATCH,
+            ],
+            'no conditions' => [
+                static fn (self $test): CompletionRequest => $test->changed(['conditions' => false]),
+                FailureReason::AUDIENCE_MISMATCH,
+            ],
             'a recipient elsewhere' => [
                 static fn (self $test): CompletionRequest => $test->changed(['confirmations' => [$test->bearer(['recipient' => 'https://evil.example.test/acs'])]]),
                 FailureReason::RECIPIENT_MISMATCH,
