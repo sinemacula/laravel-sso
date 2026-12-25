@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.2](https://github.com/sinemacula/laravel-sso/compare/v0.2.1...v0.2.2) (2026-12-25)
+
+
+### Bug Fixes
+
+* refuse a saml assertion without an audience restriction ([#143](https://github.com/sinemacula/laravel-sso/issues/143)) ([1e30bb7](https://github.com/sinemacula/laravel-sso/commit/1e30bb741e1af83f774a8a5c6b0d42c121165b57))
+* require simplesamlphp/saml2 6.3.7 ([#142](https://github.com/sinemacula/laravel-sso/issues/142)) ([206e824](https://github.com/sinemacula/laravel-sso/commit/206e8249c9e28c68cd073b3aa92201b395d2292b))
+
 ## [0.2.1](https://github.com/sinemacula/laravel-sso/compare/v0.2.0...v0.2.1) (2026-12-16)
 
 
