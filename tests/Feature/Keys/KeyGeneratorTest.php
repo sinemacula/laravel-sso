@@ -123,7 +123,8 @@ final class KeyGeneratorTest extends TestCase
         self::assertIsInt($parsed['validTo_time_t']);
         self::assertIsInt($parsed['validFrom_time_t']);
         self::assertSame(5 * 86400, $parsed['validTo_time_t'] - $parsed['validFrom_time_t']);
-        self::assertGreaterThanOrEqual($before, $parsed['validFrom_time_t']);
+        // OpenSSL reads a coarser clock on Linux, which can still be in the previous second.
+        self::assertGreaterThanOrEqual($before - 1, $parsed['validFrom_time_t']);
         self::assertLessThanOrEqual(time(), $parsed['validFrom_time_t']);
         self::assertSame($parsed['validFrom_time_t'], $key->notBefore->getTimestamp());
         self::assertSame($parsed['validTo_time_t'], $key->notAfter->getTimestamp());
