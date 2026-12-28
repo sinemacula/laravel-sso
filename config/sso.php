@@ -208,7 +208,7 @@ return [
 
     /*
     |---------------------------------------------------------------------------
-    | Keys and certificates
+    | Keys and Certificates
     |---------------------------------------------------------------------------
     |
     | The table connection key pairs and trusted certificates are kept in, and
@@ -231,7 +231,7 @@ return [
 
     /*
     |---------------------------------------------------------------------------
-    | Attribute mapping
+    | Attribute Mapping
     |---------------------------------------------------------------------------
     |
     | Limits on a connection's attribute mapping, whose values are profile
@@ -304,7 +304,7 @@ return [
 
     /*
     |---------------------------------------------------------------------------
-    | Identity guards
+    | Identity Guards
     |---------------------------------------------------------------------------
     |
     | The table of per-identity lock rows that serialise linking changes for
@@ -318,7 +318,7 @@ return [
 
     /*
     |---------------------------------------------------------------------------
-    | Linking, provisioning and evidence
+    | Linking, Provisioning and Evidence
     |---------------------------------------------------------------------------
     |
     | How long a verified response may keep finishing across a provisioning
@@ -338,7 +338,7 @@ return [
 
     /*
     |---------------------------------------------------------------------------
-    | Authorisation requests
+    | Authorisation Requests
     |---------------------------------------------------------------------------
     |
     | The table each flow attempt is kept in until its response consumes it,
@@ -353,7 +353,7 @@ return [
 
     /*
     |---------------------------------------------------------------------------
-    | Handoff codes
+    | Handoff Codes
     |---------------------------------------------------------------------------
     |
     | The table the default handoff store keeps its codes in. A code's
@@ -384,7 +384,7 @@ return [
 
     /*
     |---------------------------------------------------------------------------
-    | Fresh authentication
+    | Fresh Authentication
     |---------------------------------------------------------------------------
     |
     | How recently, in seconds (1 to 3600), the caller must have authenticated
@@ -414,7 +414,7 @@ return [
 
     /*
     |---------------------------------------------------------------------------
-    | Single-use keys
+    | Single-Use Keys
     |---------------------------------------------------------------------------
     |
     | The table the default single-use store records consumed assertion ids,
@@ -428,7 +428,7 @@ return [
 
     /*
     |---------------------------------------------------------------------------
-    | Outbound requests
+    | Outbound Requests
     |---------------------------------------------------------------------------
     |
     | Every request to an identity provider goes through one fetcher: `https`
@@ -468,7 +468,7 @@ return [
 
     /*
     |---------------------------------------------------------------------------
-    | Rate limits
+    | Rate Limits
     |---------------------------------------------------------------------------
     |
     | Limits on each flow, counted in `table` on `connection` (`null` for the
